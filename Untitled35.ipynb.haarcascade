@@ -1,0 +1,910 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "33fe46f0-789f-40cd-a2a0-91022b540295",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Haarcascades path: /opt/anaconda3/lib/python3.13/site-packages/cv2/data/\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "import os\n",
+    "\n",
+    "haar_path = cv2.data.haarcascades\n",
+    "print(\"Haarcascades path:\", haar_path)\n",
+    "\n",
+    "face_cascade = cv2.CascadeClassifier(os.path.join(haar_path, 'haarcascade_frontalface_default.xml'))\n",
+    "eye_cascade = cv2.CascadeClassifier(os.path.join(haar_path, 'haarcascade_eye.xml'))\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "c5ee3cd4-67d2-4479-bb86-9a40978ac51f",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Webcam opened successfully. Starting face and eye detection...\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "import os\n",
+    "\n",
+    "# Use OpenCV's built-in haarcascades\n",
+    "haar_path = cv2.data.haarcascades\n",
+    "\n",
+    "face_cascade = cv2.CascadeClassifier(os.path.join(haar_path, 'haarcascade_frontalface_default.xml'))\n",
+    "eye_cascade = cv2.CascadeClassifier(os.path.join(haar_path, 'haarcascade_eye.xml'))\n",
+    "\n",
+    "# Check if the cascade files were loaded properly\n",
+    "if face_cascade.empty():\n",
+    "    print(\"Error: Could not load face cascade classifier.\")\n",
+    "    exit()\n",
+    "\n",
+    "if eye_cascade.empty():\n",
+    "    print(\"Error: Could not load eye cascade classifier.\")\n",
+    "    exit()\n",
+    "\n",
+    "# Function to detect faces and eyes in the frame\n",
+    "def detect_faces_and_eyes(gray, frame):\n",
+    "    faces = face_cascade.detectMultiScale(gray, scaleFactor=1.3, minNeighbors=5)\n",
+    "    \n",
+    "    for (x, y, w, h) in faces:\n",
+    "        cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 0, 0), 2)\n",
+    "        \n",
+    "        roi_gray = gray[y:y + h, x:x + w]\n",
+    "        roi_color = frame[y:y + h, x:x + w]\n",
+    "        \n",
+    "        eyes = eye_cascade.detectMultiScale(roi_gray)\n",
+    "        for (ex, ey, ew, eh) in eyes:\n",
+    "            cv2.rectangle(roi_color, (ex, ey), (ex + ew, ey + eh), (0, 255, 0), 2)\n",
+    "\n",
+    "    return frame\n",
+    "\n",
+    "\n",
+    "# Initialize webcam capture\n",
+    "video_capture = cv2.VideoCapture(0)\n",
+    "\n",
+    "if not video_capture.isOpened():\n",
+    "    print(\"Error: Could not access the webcam.\")\n",
+    "    exit()\n",
+    "\n",
+    "print(\"Webcam opened successfully. Starting face and eye detection...\")\n",
+    "\n",
+    "while True:\n",
+    "    ret, frame = video_capture.read()\n",
+    "    if not ret:\n",
+    "        print(\"Error: Failed to capture frame.\")\n",
+    "        break\n",
+    "\n",
+    "    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n",
+    "    result_frame = detect_faces_and_eyes(gray, frame)\n",
+    "\n",
+    "    cv2.imshow('Face and Eye Detection', result_frame)\n",
+    "\n",
+    "    if cv2.waitKey(1) & 0xFF == ord('q'):\n",
+    "        print(\"Exiting...\")\n",
+    "        break\n",
+    "\n",
+    "video_capture.release()\n",
+    "cv2.destroyAllWindows()\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "3f7e3ef5-d5f6-4486-b97f-6892119aa892",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": [
+      "[ERROR:0@0.009] global persistence.cpp:566 open Can't open file: '/Users/surendra/Downloads/haarcascade_frontalcatface_extended.xml' in read mode\n",
+      "[ERROR:0@0.009] global persistence.cpp:566 open Can't open file: 'C:\\Users\\A3MAX SOFTWARE TECH\\Desktop\\WORK\\2. DATASCIENCE PROJECT\\10. Computer vision\\computer vison\\opencv\\Haarcascades\\haarcascade_eye.xml' in read mode\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Error: Could not load face cascade classifier.\n",
+      "Error: Could not load eye cascade classifier.\n",
+      "Webcam opened successfully. Starting face and eye detection...\n"
+     ]
+    },
+    {
+     "ename": "error",
+     "evalue": "OpenCV(4.12.0) /Users/xperience/GHA-Actions-OpenCV/_work/opencv-python/opencv-python/opencv/modules/objdetect/src/cascadedetect.cpp:1689: error: (-215:Assertion failed) !empty() in function 'detectMultiScale'\n",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[0;31m---------------------------------------------------------------------------\u001b[0m",
+      "\u001b[0;31merror\u001b[0m                                     Traceback (most recent call last)",
+      "Cell \u001b[0;32mIn[1], line 61\u001b[0m\n\u001b[1;32m     58\u001b[0m gray \u001b[38;5;241m=\u001b[39m cv2\u001b[38;5;241m.\u001b[39mcvtColor(frame, cv2\u001b[38;5;241m.\u001b[39mCOLOR_BGR2GRAY)\n\u001b[1;32m     60\u001b[0m \u001b[38;5;66;03m# Detect faces and eyes in the grayscale image\u001b[39;00m\n\u001b[0;32m---> 61\u001b[0m result_frame \u001b[38;5;241m=\u001b[39m detect_faces_and_eyes(gray, frame)\n\u001b[1;32m     63\u001b[0m \u001b[38;5;66;03m# Display the resulting frame with detected faces and eyes\u001b[39;00m\n\u001b[1;32m     64\u001b[0m cv2\u001b[38;5;241m.\u001b[39mimshow(\u001b[38;5;124m'\u001b[39m\u001b[38;5;124mFace and Eye Detection\u001b[39m\u001b[38;5;124m'\u001b[39m, result_frame)\n",
+      "Cell \u001b[0;32mIn[1], line 19\u001b[0m, in \u001b[0;36mdetect_faces_and_eyes\u001b[0;34m(gray, frame)\u001b[0m\n\u001b[1;32m     17\u001b[0m \u001b[38;5;28;01mdef\u001b[39;00m\u001b[38;5;250m \u001b[39m\u001b[38;5;21mdetect_faces_and_eyes\u001b[39m(gray, frame):\n\u001b[1;32m     18\u001b[0m     \u001b[38;5;66;03m# Detect faces in the grayscale image\u001b[39;00m\n\u001b[0;32m---> 19\u001b[0m     faces \u001b[38;5;241m=\u001b[39m face_cascade\u001b[38;5;241m.\u001b[39mdetectMultiScale(gray, scaleFactor\u001b[38;5;241m=\u001b[39m\u001b[38;5;241m1.1\u001b[39m, minNeighbors\u001b[38;5;241m=\u001b[39m\u001b[38;5;241m6\u001b[39m, minSize\u001b[38;5;241m=\u001b[39m(\u001b[38;5;241m30\u001b[39m, \u001b[38;5;241m30\u001b[39m), flags\u001b[38;5;241m=\u001b[39mcv2\u001b[38;5;241m.\u001b[39mCASCADE_SCALE_IMAGE)\n\u001b[1;32m     21\u001b[0m     \u001b[38;5;66;03m# If faces are detected, process each face individually\u001b[39;00m\n\u001b[1;32m     22\u001b[0m     \u001b[38;5;28;01mfor\u001b[39;00m (x, y, w, h) \u001b[38;5;129;01min\u001b[39;00m faces:\n\u001b[1;32m     23\u001b[0m         \u001b[38;5;66;03m# Draw rectangle around the face\u001b[39;00m\n",
+      "\u001b[0;31merror\u001b[0m: OpenCV(4.12.0) /Users/xperience/GHA-Actions-OpenCV/_work/opencv-python/opencv-python/opencv/modules/objdetect/src/cascadedetect.cpp:1689: error: (-215:Assertion failed) !empty() in function 'detectMultiScale'\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "\n",
+    "# Load the Haar cascade files for face and eye detection\n",
+    "face_cascade = cv2.CascadeClassifier('/Users/surendra/Downloads/haarcascade_frontalcatface_extended.xml')\n",
+    "eye_cascade = cv2.CascadeClassifier(r\"C:\\Users\\A3MAX SOFTWARE TECH\\Desktop\\WORK\\2. DATASCIENCE PROJECT\\10. Computer vision\\computer vison\\opencv\\Haarcascades\\haarcascade_eye.xml\")\n",
+    "\n",
+    "# Check if the cascade files were loaded properly\n",
+    "if face_cascade.empty():\n",
+    "    print(\"Error: Could not load face cascade classifier.\")\n",
+    "    exit()\n",
+    "\n",
+    "if eye_cascade.empty():\n",
+    "    print(\"Error: Could not load eye cascade classifier.\")\n",
+    "    exit()\n",
+    "\n",
+    "# Function to detect faces and eyes in the frame\n",
+    "def detect_faces_and_eyes(gray, frame):\n",
+    "    # Detect faces in the grayscale image\n",
+    "    faces = face_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=6, minSize=(30, 30), flags=cv2.CASCADE_SCALE_IMAGE)\n",
+    "    \n",
+    "    # If faces are detected, process each face individually\n",
+    "    for (x, y, w, h) in faces:\n",
+    "        # Draw rectangle around the face\n",
+    "        cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 0, 0), 2)\n",
+    "        \n",
+    "        # Region of interest for detecting eyes within the face\n",
+    "        roi_gray = gray[y:y + h, x:x + w]\n",
+    "        roi_color = frame[y:y + h, x:x + w]\n",
+    "        \n",
+    "        # Detect eyes within the face region\n",
+    "        eyes = eye_cascade.detectMultiScale(roi_gray)\n",
+    "        for (ex, ey, ew, eh) in eyes:\n",
+    "            # Draw rectangle around the eyes\n",
+    "            cv2.rectangle(roi_color, (ex, ey), (ex + ew, ey + eh), (0, 255, 0), 2)\n",
+    "\n",
+    "    return frame\n",
+    "\n",
+    "# Initialize webcam capture\n",
+    "video_capture = cv2.VideoCapture(0)\n",
+    "\n",
+    "# Check if the webcam is accessible\n",
+    "if not video_capture.isOpened():\n",
+    "    print(\"Error: Could not access the webcam.\")\n",
+    "    exit()\n",
+    "\n",
+    "print(\"Webcam opened successfully. Starting face and eye detection...\")\n",
+    "\n",
+    "while True:\n",
+    "    # Capture frame-by-frame\n",
+    "    ret, frame = video_capture.read()\n",
+    "\n",
+    "    # If frame is not captured correctly, exit\n",
+    "    if not ret:\n",
+    "        print(\"Error: Failed to capture frame.\")\n",
+    "        break\n",
+    "\n",
+    "    # Convert the captured frame to grayscale for detection\n",
+    "    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n",
+    "\n",
+    "    # Detect faces and eyes in the grayscale image\n",
+    "    result_frame = detect_faces_and_eyes(gray, frame)\n",
+    "\n",
+    "    # Display the resulting frame with detected faces and eyes\n",
+    "    cv2.imshow('Face and Eye Detection', result_frame)\n",
+    "\n",
+    "    # Exit the loop when 'q' key is pressed\n",
+    "    if cv2.waitKey(1) & 0xFF == ord('q'):\n",
+    "        print(\"Exiting...\")\n",
+    "        break\n",
+    "\n",
+    "# Release the webcam and close all OpenCV windows\n",
+    "video_capture.release()\n",
+    "cv2.destroyAllWindows()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "f832fa50-be0b-4ab5-8ca8-d916fe44201d",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "✅ Haarcascades loaded successfully\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "\n",
+    "# Use OpenCV's built-in haarcascade path\n",
+    "face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')\n",
+    "eye_cascade  = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_eye.xml')\n",
+    "\n",
+    "# Check if cascades loaded\n",
+    "if face_cascade.empty():\n",
+    "    print(\"❌ Error: Could not load face cascade classifier.\")\n",
+    "    exit()\n",
+    "\n",
+    "if eye_cascade.empty():\n",
+    "    print(\"❌ Error: Could not load eye cascade classifier.\")\n",
+    "    exit()\n",
+    "\n",
+    "print(\"✅ Haarcascades loaded successfully\")\n",
+    "\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "54e54520-e242-42c1-beb0-517218de07ab",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "✅ Webcam opened successfully. Starting face and eye detection...\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "\n",
+    "# Load the Haar cascade files for face and eye detection\n",
+    "face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')\n",
+    "eye_cascade  = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_eye.xml')\n",
+    "\n",
+    "# Function to detect faces and eyes in the frame\n",
+    "def detect_faces_and_eyes(gray, frame):\n",
+    "    faces = face_cascade.detectMultiScale(\n",
+    "        gray,\n",
+    "        scaleFactor=1.1,\n",
+    "        minNeighbors=6,\n",
+    "        minSize=(30, 30)\n",
+    "    )\n",
+    "    \n",
+    "    for (x, y, w, h) in faces:\n",
+    "        # Draw rectangle around the face\n",
+    "        cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 0, 0), 2)\n",
+    "        \n",
+    "        # Region of interest for detecting eyes\n",
+    "        roi_gray = gray[y:y + h, x:x + w]\n",
+    "        roi_color = frame[y:y + h, x:x + w]\n",
+    "        \n",
+    "        # Detect eyes\n",
+    "        eyes = eye_cascade.detectMultiScale(roi_gray)\n",
+    "        for (ex, ey, ew, eh) in eyes:\n",
+    "            cv2.rectangle(roi_color, (ex, ey), (ex + ew, ey + eh), (0, 255, 0), 2)\n",
+    "\n",
+    "    return frame\n",
+    "\n",
+    "# Initialize webcam\n",
+    "video_capture = cv2.VideoCapture(0)\n",
+    "\n",
+    "if not video_capture.isOpened():\n",
+    "    print(\"❌ Error: Could not access the webcam.\")\n",
+    "    exit()\n",
+    "\n",
+    "print(\"✅ Webcam opened successfully. Starting face and eye detection...\")\n",
+    "\n",
+    "while True:\n",
+    "    ret, frame = video_capture.read()\n",
+    "    if not ret:\n",
+    "        print(\"❌ Error: Failed to capture frame.\")\n",
+    "        break\n",
+    "\n",
+    "    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n",
+    "    result_frame = detect_faces_and_eyes(gray, frame)\n",
+    "\n",
+    "    cv2.imshow('Face and Eye Detection', result_frame)\n",
+    "\n",
+    "    # Press 'q' to quit\n",
+    "    if cv2.waitKey(1) & 0xFF == ord('q'):\n",
+    "        print(\"👋 Exiting...\")\n",
+    "        break\n",
+    "\n",
+    "video_capture.release()\n",
+    "cv2.destroyAllWindows()\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "32005812-bfd6-4095-af46-981b8038a9ed",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "❌ Error: The video file does not exist at /Users/surendra/Downloads/walking.avi\n",
+      "❌ Error: Could not open video file at /Users/surendra/Downloads/walking.avi\n",
+      "✅ Video opened successfully. Starting pedestrian detection...\n"
+     ]
+    },
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": [
+      "OpenCV: Couldn't read video stream from file \"/Users/surendra/Downloads/walking.avi\"\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "import numpy as np\n",
+    "import os\n",
+    "\n",
+    "# Haar cascade for full body detection (Mac path)\n",
+    "body_classifier_path = cv2.data.haarcascades + 'haarcascade_fullbody.xml'\n",
+    "\n",
+    "# Create the body classifier\n",
+    "body_classifier = cv2.CascadeClassifier(body_classifier_path)\n",
+    "\n",
+    "# Check if the classifier loaded properly\n",
+    "if body_classifier.empty():\n",
+    "    print(\"❌ Error: Could not load the body classifier.\")\n",
+    "    exit()\n",
+    "\n",
+    "# Path to your video (make sure the file exists on your Mac!)\n",
+    "video_path = '/Users/surendra/Downloads/walking.avi'\n",
+    "\n",
+    "if not os.path.exists(video_path):\n",
+    "    print(f\"❌ Error: The video file does not exist at {video_path}\")\n",
+    "    exit()\n",
+    "\n",
+    "# Open the video file\n",
+    "cap = cv2.VideoCapture(video_path)\n",
+    "\n",
+    "if not cap.isOpened():\n",
+    "    print(f\"❌ Error: Could not open video file at {video_path}\")\n",
+    "    exit()\n",
+    "\n",
+    "print(\"✅ Video opened successfully. Starting pedestrian detection...\")\n",
+    "\n",
+    "while cap.isOpened():\n",
+    "    ret, frame = cap.read()\n",
+    "    if not ret:\n",
+    "        print(\"⚠️ End of video or failed to read frame.\")\n",
+    "        break\n",
+    "\n",
+    "    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n",
+    "\n",
+    "    # Detect pedestrians\n",
+    "    bodies = body_classifier.detectMultiScale(\n",
+    "        gray,\n",
+    "        scaleFactor=1.2,\n",
+    "        minNeighbors=3,\n",
+    "        minSize=(50, 50)\n",
+    "    )\n",
+    "\n",
+    "    for (x, y, w, h) in bodies:\n",
+    "        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 255), 2)\n",
+    "\n",
+    "    cv2.imshow('Pedestrian Detection', frame)\n",
+    "\n",
+    "    # Exit when Enter key is pressed\n",
+    "    if cv2.waitKey(1) == 13:\n",
+    "        print(\"👋 Exiting...\")\n",
+    "        break\n",
+    "\n",
+    "cap.release()\n",
+    "cv2.destroyAllWindows()\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "81448916-de8b-452e-b0c3-756484f4a76c",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "✅ Sample video downloaded!\n"
+     ]
+    }
+   ],
+   "source": [
+    "import urllib.request\n",
+    "\n",
+    "# Download sample walking video\n",
+    "url = \"https://raw.githubusercontent.com/opencv/opencv/master/samples/data/vtest.avi\"\n",
+    "urllib.request.urlretrieve(url, \"/Users/surendra/Downloads/vtest.avi\")\n",
+    "print(\"✅ Sample video downloaded!\")\n",
+    "\n",
+    "video_path = \"/Users/surendra/Downloads/vtest.avi\"\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "4b9826f0-5341-41fa-b51d-0886fb710ff6",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Video opened successfully. Starting pedestrian detection...\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "\n",
+    "video_path = \"/Users/surendra/Downloads/vtest.avi\"\n",
+    "\n",
+    "cap = cv2.VideoCapture(video_path)\n",
+    "\n",
+    "if not cap.isOpened():\n",
+    "    print(f\"Error: Could not open video file at {video_path}\")\n",
+    "    exit()\n",
+    "\n",
+    "print(\"Video opened successfully. Starting pedestrian detection...\")\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "670f92b7-66a7-4f8e-a4be-9dc744b75fbc",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Error: Could not load body classifier.\n",
+      "Starting pedestrian detection...\n"
+     ]
+    },
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": [
+      "[ERROR:0@26.802] global persistence.cpp:566 open Can't open file: '/Users/surendra/Downloads/haarcascade_fullbody.xml' in read mode\n"
+     ]
+    },
+    {
+     "ename": "error",
+     "evalue": "OpenCV(4.12.0) /Users/xperience/GHA-Actions-OpenCV/_work/opencv-python/opencv-python/opencv/modules/objdetect/src/cascadedetect.cpp:1689: error: (-215:Assertion failed) !empty() in function 'detectMultiScale'\n",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[0;31m---------------------------------------------------------------------------\u001b[0m",
+      "\u001b[0;31merror\u001b[0m                                     Traceback (most recent call last)",
+      "Cell \u001b[0;32mIn[4], line 30\u001b[0m\n\u001b[1;32m     27\u001b[0m gray \u001b[38;5;241m=\u001b[39m cv2\u001b[38;5;241m.\u001b[39mcvtColor(frame, cv2\u001b[38;5;241m.\u001b[39mCOLOR_BGR2GRAY)\n\u001b[1;32m     29\u001b[0m \u001b[38;5;66;03m# Detect pedestrians\u001b[39;00m\n\u001b[0;32m---> 30\u001b[0m bodies \u001b[38;5;241m=\u001b[39m body_classifier\u001b[38;5;241m.\u001b[39mdetectMultiScale(\n\u001b[1;32m     31\u001b[0m     gray, scaleFactor\u001b[38;5;241m=\u001b[39m\u001b[38;5;241m1.2\u001b[39m, minNeighbors\u001b[38;5;241m=\u001b[39m\u001b[38;5;241m3\u001b[39m, minSize\u001b[38;5;241m=\u001b[39m(\u001b[38;5;241m50\u001b[39m, \u001b[38;5;241m50\u001b[39m)\n\u001b[1;32m     32\u001b[0m )\n\u001b[1;32m     34\u001b[0m \u001b[38;5;66;03m# Draw rectangles around detected bodies\u001b[39;00m\n\u001b[1;32m     35\u001b[0m \u001b[38;5;28;01mfor\u001b[39;00m (x, y, w, h) \u001b[38;5;129;01min\u001b[39;00m bodies:\n",
+      "\u001b[0;31merror\u001b[0m: OpenCV(4.12.0) /Users/xperience/GHA-Actions-OpenCV/_work/opencv-python/opencv-python/opencv/modules/objdetect/src/cascadedetect.cpp:1689: error: (-215:Assertion failed) !empty() in function 'detectMultiScale'\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "import numpy as np\n",
+    "\n",
+    "# Load the full body Haar cascade\n",
+    "body_classifier = cv2.CascadeClassifier('/Users/surendra/Downloads/haarcascade_fullbody.xml')\n",
+    "\n",
+    "# Check if the classifier loaded correctly\n",
+    "if body_classifier.empty():\n",
+    "    print(\"Error: Could not load body classifier.\")\n",
+    "    exit()\n",
+    "\n",
+    "# Open the video\n",
+    "video_path = \"/Users/surendra/Downloads/vtest.avi\"\n",
+    "cap = cv2.VideoCapture(video_path)\n",
+    "\n",
+    "if not cap.isOpened():\n",
+    "    print(f\"Error: Could not open video file at {video_path}\")\n",
+    "    exit()\n",
+    "\n",
+    "print(\"Starting pedestrian detection...\")\n",
+    "\n",
+    "while True:\n",
+    "    ret, frame = cap.read()\n",
+    "    if not ret:\n",
+    "        break  # Video ended\n",
+    "\n",
+    "    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n",
+    "\n",
+    "    # Detect pedestrians\n",
+    "    bodies = body_classifier.detectMultiScale(\n",
+    "        gray, scaleFactor=1.2, minNeighbors=3, minSize=(50, 50)\n",
+    "    )\n",
+    "\n",
+    "    # Draw rectangles around detected bodies\n",
+    "    for (x, y, w, h) in bodies:\n",
+    "        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 255), 2)\n",
+    "\n",
+    "    # Show the frame\n",
+    "    cv2.imshow(\"Pedestrian Detection\", frame)\n",
+    "\n",
+    "    # Press 'q' to quit\n",
+    "    if cv2.waitKey(1) & 0xFF == ord('q'):\n",
+    "        break\n",
+    "\n",
+    "cap.release()\n",
+    "cv2.destroyAllWindows()\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "1d7fc52a-4462-42ca-8ea4-9527c1f985d4",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "/opt/anaconda3/lib/python3.13/site-packages/cv2/data/\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "print(cv2.data.haarcascades)\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "8c1cb7f9-6ebd-48d2-aa85-4bed038bf01a",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "✅ Haar cascade loaded successfully!\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "\n",
+    "# Load full-body Haar cascade from OpenCV's built-in data folder\n",
+    "body_classifier = cv2.CascadeClassifier(cv2.data.haarcascades + \"haarcascade_fullbody.xml\")\n",
+    "\n",
+    "# Check if the cascade loaded correctly\n",
+    "if body_classifier.empty():\n",
+    "    print(\"❌ Error: Could not load full-body classifier.\")\n",
+    "else:\n",
+    "    print(\"✅ Haar cascade loaded successfully!\")\n",
+    "\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "05cc27ef-91b0-4bfc-b304-f4fb7fd08913",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "✅ Video opened successfully. Starting pedestrian detection...\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "\n",
+    "# Load full-body Haar cascade from OpenCV's built-in data folder\n",
+    "body_classifier = cv2.CascadeClassifier(cv2.data.haarcascades + \"haarcascade_fullbody.xml\")\n",
+    "\n",
+    "# Video path (replace with your downloaded sample video)\n",
+    "video_path = \"/Users/surendra/Downloads/vtest.avi\"\n",
+    "\n",
+    "# Open the video\n",
+    "cap = cv2.VideoCapture(video_path)\n",
+    "\n",
+    "if not cap.isOpened():\n",
+    "    print(f\"❌ Error: Could not open video file at {video_path}\")\n",
+    "    exit()\n",
+    "\n",
+    "print(\"✅ Video opened successfully. Starting pedestrian detection...\")\n",
+    "\n",
+    "while cap.isOpened():\n",
+    "    ret, frame = cap.read()\n",
+    "    if not ret:\n",
+    "        break\n",
+    "\n",
+    "    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n",
+    "\n",
+    "    # Detect pedestrians\n",
+    "    bodies = body_classifier.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=3, minSize=(50, 50))\n",
+    "\n",
+    "    # Draw rectangles around detected pedestrians\n",
+    "    for (x, y, w, h) in bodies:\n",
+    "        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 255), 2)\n",
+    "\n",
+    "    # Show the frame\n",
+    "    cv2.imshow(\"Pedestrian Detection\", frame)\n",
+    "\n",
+    "    # Press Enter (13) to exit\n",
+    "    if cv2.waitKey(1) == 13:\n",
+    "        break\n",
+    "\n",
+    "cap.release()\n",
+    "cv2.destroyAllWindows()\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "909479c5-d7e7-4e25-88dc-0db0e2ebffc6",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import cv2\n",
+    "from matplotlib import pyplot as plt\n",
+    "import numpy as np\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "0bab522a-346c-42e0-9623-b70098d3872b",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def sketch_transform(image):\n",
+    "    image_grayscale = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)\n",
+    "    image_grayscale_blurred = cv2.GaussianBlur(image_grayscale, (7,7), 0)\n",
+    "    image_canny = cv2.Canny(image_grayscale_blurred, 10, 80)\n",
+    "    _, mask = image_canny_inverted = cv2.threshold(image_canny, 30, 255, cv2.THRESH_BINARY_INV)\n",
+    "    return mask"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "b0f8b766-fc3f-4c92-9e9c-819c5a53b3ff",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "NameError",
+     "evalue": "name 'cv2' is not defined",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[0;31m---------------------------------------------------------------------------\u001b[0m",
+      "\u001b[0;31mNameError\u001b[0m                                 Traceback (most recent call last)",
+      "Cell \u001b[0;32mIn[1], line 1\u001b[0m\n\u001b[0;32m----> 1\u001b[0m cam_capture \u001b[38;5;241m=\u001b[39m cv2\u001b[38;5;241m.\u001b[39mVideoCapture(\u001b[38;5;241m0\u001b[39m)\n\u001b[1;32m      2\u001b[0m cv2\u001b[38;5;241m.\u001b[39mdestroyAllWindows()\n\u001b[1;32m      4\u001b[0m \u001b[38;5;28;01mwhile\u001b[39;00m \u001b[38;5;28;01mTrue\u001b[39;00m:\n",
+      "\u001b[0;31mNameError\u001b[0m: name 'cv2' is not defined"
+     ]
+    }
+   ],
+   "source": [
+    "cam_capture = cv2.VideoCapture(0)\n",
+    "cv2.destroyAllWindows()\n",
+    "\n",
+    "while True:\n",
+    "    _, im0 = cam_capture.read()\n",
+    "    showCrosshair = False\n",
+    "    fromCenter = False\n",
+    "    r = cv2.selectROI(\"Image\", im0, fromCenter, showCrosshair)\n",
+    "    break\n",
+    "    \n",
+    "while True:   \n",
+    "    _, image_frame = cam_capture.read()\n",
+    "    \n",
+    "    rect_img = image_frame[int(r[1]):int(r[1]+r[3]), int(r[0]):int(r[0]+r[2])]\n",
+    "    \n",
+    "    sketcher_rect = rect_img\n",
+    "    sketcher_rect = sketch_transform(sketcher_rect)\n",
+    "    \n",
+    "    #Conversion for 3 channels to put back on original image (streaming)\n",
+    "    sketcher_rect_rgb = cv2.cvtColor(sketcher_rect, cv2.COLOR_GRAY2RGB)\n",
+    "    \n",
+    "    #Replacing the sketched image on Region of Interest\n",
+    "    image_frame[int(r[1]):int(r[1]+r[3]), int(r[0]):int(r[0]+r[2])] = sketcher_rect_rgb\n",
+    "    \n",
+    "    cv2.imshow(\"Sketcher ROI\", image_frame)\n",
+    "    \n",
+    "    if cv2.waitKey(1) & 0xFF == ord('q'):\n",
+    "        break\n",
+    "        \n",
+    "cam_capture.release()\n",
+    "cv2.destroyAllWindows()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "21a9cf39-5d39-4d1b-b9a7-0bc4fcabd109",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "✅ Webcam opened successfully. Press 'q' to exit.\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2  # Import OpenCV\n",
+    "\n",
+    "# Start webcam capture\n",
+    "cam_capture = cv2.VideoCapture(0)\n",
+    "\n",
+    "if not cam_capture.isOpened():\n",
+    "    print(\"❌ Error: Could not access webcam.\")\n",
+    "    exit()\n",
+    "\n",
+    "print(\"✅ Webcam opened successfully. Press 'q' to exit.\")\n",
+    "\n",
+    "while True:\n",
+    "    ret, frame = cam_capture.read()\n",
+    "    if not ret:\n",
+    "        print(\"❌ Failed to capture frame.\")\n",
+    "        break\n",
+    "\n",
+    "    # Display the live webcam feed\n",
+    "    cv2.imshow(\"Webcam Feed\", frame)\n",
+    "\n",
+    "    # Exit when 'q' is pressed\n",
+    "    if cv2.waitKey(1) & 0xFF == ord('q'):\n",
+    "        print(\"Exiting...\")\n",
+    "        break\n",
+    "\n",
+    "cam_capture.release()\n",
+    "cv2.destroyAllWindows()\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "eea54ac6-7295-4c16-9d31-16205b3ed96a",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import cv2\n",
+    "\n",
+    "# Use OpenCV built-in cascades\n",
+    "face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')\n",
+    "eye_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_eye.xml')\n",
+    "\n",
+    "# Verify that the cascades loaded\n",
+    "if face_cascade.empty():\n",
+    "    print(\"Error: Face cascade not loaded!\")\n",
+    "if eye_cascade.empty():\n",
+    "    print(\"Error: Eye cascade not loaded!\")\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "bc8125e9-81ad-480b-9111-6664fba0bf09",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def detect_faces_and_eyes(gray, frame):\n",
+    "    faces = face_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=6)\n",
+    "    for (x, y, w, h) in faces:\n",
+    "        cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 0, 0), 2)\n",
+    "        roi_gray = gray[y:y+h, x:x+w]\n",
+    "        roi_color = frame[y:y+h, x:x+w]\n",
+    "        eyes = eye_cascade.detectMultiScale(roi_gray)\n",
+    "        for (ex, ey, ew, eh) in eyes:\n",
+    "            cv2.rectangle(roi_color, (ex, ey), (ex+ew, ey+eh), (0, 255, 0), 2)\n",
+    "    return frame\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "45d158f5-e4e5-414a-81a9-5431f3f4d980",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Webcam opened successfully. Press 'q' to quit.\n"
+     ]
+    }
+   ],
+   "source": [
+    "import cv2\n",
+    "\n",
+    "# Load OpenCV's built-in Haar cascades\n",
+    "face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')\n",
+    "eye_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_eye.xml')\n",
+    "\n",
+    "# Verify cascades loaded successfully\n",
+    "if face_cascade.empty():\n",
+    "    print(\"Error: Face cascade not loaded!\")\n",
+    "    exit()\n",
+    "if eye_cascade.empty():\n",
+    "    print(\"Error: Eye cascade not loaded!\")\n",
+    "    exit()\n",
+    "\n",
+    "# Function to detect faces and eyes\n",
+    "def detect_faces_and_eyes(gray, frame):\n",
+    "    faces = face_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=6)\n",
+    "    for (x, y, w, h) in faces:\n",
+    "        cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 0, 0), 2)  # Face rectangle\n",
+    "        roi_gray = gray[y:y+h, x:x+w]\n",
+    "        roi_color = frame[y:y+h, x:x+w]\n",
+    "        eyes = eye_cascade.detectMultiScale(roi_gray)\n",
+    "        for (ex, ey, ew, eh) in eyes:\n",
+    "            cv2.rectangle(roi_color, (ex, ey), (ex+ew, ey+eh), (0, 255, 0), 2)  # Eye rectangles\n",
+    "    return frame\n",
+    "\n",
+    "# Start webcam capture\n",
+    "cap = cv2.VideoCapture(0)\n",
+    "if not cap.isOpened():\n",
+    "    print(\"Error: Cannot access webcam\")\n",
+    "    exit()\n",
+    "\n",
+    "print(\"Webcam opened successfully. Press 'q' to quit.\")\n",
+    "\n",
+    "while True:\n",
+    "    ret, frame = cap.read()\n",
+    "    if not ret:\n",
+    "        print(\"Error: Failed to capture frame\")\n",
+    "        break\n",
+    "\n",
+    "    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n",
+    "    output_frame = detect_faces_and_eyes(gray, frame)\n",
+    "\n",
+    "    cv2.imshow('Face and Eye Detection', output_frame)\n",
+    "\n",
+    "    if cv2.waitKey(1) & 0xFF == ord('q'):  # Press 'q' to quit\n",
+    "        print(\"Exiting...\")\n",
+    "        break\n",
+    "\n",
+    "cap.release()\n",
+    "cv2.destroyAllWindows()\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "b907763d-1d34-40e3-8ff1-8e27a55a65a5",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3.10 (mp_env)",
+   "language": "python",
+   "name": "mp_env"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.5"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
